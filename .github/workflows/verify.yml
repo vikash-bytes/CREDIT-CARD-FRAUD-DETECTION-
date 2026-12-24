@@ -19,7 +19,7 @@ jobs:
           docker build -t portfolio-check .
           docker run -d --name portfolio-check --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8501:8501 portfolio-check
           trap 'docker logs portfolio-check; docker rm -f portfolio-check' EXIT
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8501/_stcore/health
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --max-time 5 --retry-delay 1 http://127.0.0.1:8501/_stcore/health
   nix:
     runs-on: ubuntu-latest
     timeout-minutes: 25
