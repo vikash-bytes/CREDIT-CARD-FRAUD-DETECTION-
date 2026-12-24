@@ -1,27 +1,23 @@
 # Credit Card Fraud Detection Dashboard
 
-A Streamlit dashboard for comparing fraud predictions, investigating classification errors and exploring groups of similar transactions.
+A new Streamlit implementation of the portfolio project. It compares logistic regression and a small neural network implemented with NumPy, offers single and batch scoring, and shows K-Means clusters in an exploratory view.
 
-**Repository status** — This repository contains project documentation and a workflow diagram. Application code, datasets and trained models are not included.
+The bundled data generator simulates fictional transactions and labels. The evaluation measures performance on held-out synthetic data.
 
-[Read the project article on LinkedIn](https://www.linkedin.com/pulse/credit-card-fraud-detection-what-accuracy-can-hide-vikash-kumar-wrnlc/)
+![Dashboard workflow](workflow.png)
 
-## How the dashboard works
+## Run locally
 
-![Classification and exploratory clustering workflows](workflow.png)
+Use Python 3.11 or later. Create and activate a virtual environment, then run:
 
-| Task | Method | Output |
-| --- | --- | --- |
-| Score transactions | Logistic regression and a neural network | Predictions for one transaction or a CSV batch |
-| Compare errors | Evaluate predictions against known outcomes | Precision, recall, F1 and confusion matrices |
-| Explore similarity | K-Means clustering | Groups of transactions with similar features |
+```sh
+python -m pip install -r requirements.txt
+python -m unittest -v
+python -m streamlit run app.py
+```
 
-## Reading the results
+Open the local link printed by Streamlit. You can download an example CSV from the scoring tab. Required columns are `amount`, `hour` (0 to 23), `transactions_last_hour`, `distance_km` and `online` (0 or 1). The batch scorer returns scores and threshold-based flags for both models.
 
-A false positive flags a legitimate payment. A false negative misses a fraudulent one. The dashboard shows both counts because accuracy can hide the difference when fraud is rare. Comparing models requires labeled transactions drawn from the same evaluation set.
+Model comparison uses the same stratified holdout for both classifiers. Adjust the decision threshold to see how precision, recall, F1 and confusion counts change. The clusters use standardized features and are displayed separately from fraud classifications.
 
-The clustering view is exploratory. Cluster membership alone cannot establish whether a payment is fraudulent.
-
-## Technology
-
-Python · Streamlit · pandas · scikit-learn · TensorFlow · Keras
+[Original project article](https://www.linkedin.com/pulse/credit-card-fraud-detection-what-accuracy-can-hide-vikash-kumar-wrnlc/)
