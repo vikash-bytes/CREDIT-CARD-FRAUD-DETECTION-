@@ -1,23 +1,84 @@
-# Credit Card Fraud Detection Dashboard
+# Credit Card Fraud Detection
 
-A new Streamlit implementation of the portfolio project. It compares logistic regression and a small neural network implemented with NumPy, offers single and batch scoring, and shows K-Means clusters in an exploratory view.
+Compare logistic regression and a neural network on synthetic transactions, score individual records or CSV batches, and explore K-Means clusters. Adjust the threshold to see how precision, recall and confusion counts change.
 
-The bundled data generator simulates fictional transactions and labels. The evaluation measures performance on held-out synthetic data.
+[Project article](https://www.linkedin.com/pulse/credit-card-fraud-detection-what-accuracy-can-hide-vikash-kumar-wrnlc/) · [Workflow diagram](workflow.png)
 
-![Dashboard workflow](workflow.png)
+## Getting started
 
-## Run locally
+```sh
+git clone https://github.com/vikash-bytes/CREDIT-CARD-FRAUD-DETECTION-.git fraud-dashboard
+cd fraud-dashboard
+```
 
-Use Python 3.11 or later. Create and activate a virtual environment, then run:
+Requires Python 3.11 or later. From the cloned repository:
+
+```sh
+python -m venv .venv
+```
+
+Activate it with `source .venv/bin/activate` on Linux/macOS or `.venv\Scripts\Activate.ps1` in PowerShell. Then run:
 
 ```sh
 python -m pip install -r requirements.txt
 python -m unittest -v
-python -m streamlit run app.py
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Open the local link printed by Streamlit. You can download an example CSV from the scoring tab. Required columns are `amount`, `hour` (0 to 23), `transactions_last_hour`, `distance_km` and `online` (0 or 1). The batch scorer returns scores and threshold-based flags for both models.
+Open `http://127.0.0.1:8501`.
 
-Model comparison uses the same stratified holdout for both classifiers. Adjust the decision threshold to see how precision, recall, F1 and confusion counts change. The clusters use standardized features and are displayed separately from fraud classifications.
+## Run with Nix
 
-[Original project article](https://www.linkedin.com/pulse/credit-card-fraud-detection-what-accuracy-can-hide-vikash-kumar-wrnlc/)
+With Nix and a configured Nixpkgs channel, run these commands from the repository root. `shell.nix` uses the Nixpkgs revision selected by your environment.
+
+```sh
+nix-shell
+python -m unittest -v
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+## Packages and standalone use
+
+This repository is a standalone application. Use the source checkout or source archive described below as the installation unit. Startup needs the local runtime and project dependencies. Google AI Ultra sign-in is unnecessary because the app makes no Google AI requests.
+
+## Permissions and containerization
+
+The image runs as a non-root user. The port mapping restricts access to the local machine.
+
+```sh
+docker build -t fraud-dashboard:local .
+docker run --rm --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8501:8501 fraud-dashboard:local
+```
+
+The app needs read access to its files. Keep tokens and personal data out of the build context. Use fictional transactions and CSVs without card numbers or personal information.
+
+## Development
+
+Run `python -m unittest -v` before submitting changes. `model.py` holds generation, validation, training, scoring and evaluation. `app.py` renders the Streamlit interface.
+
+Use a standalone clone outside any monorepo. Run the commands from its root so Python resolves `model.py`. The CSV columns are `amount`, `hour` (0–23), `transactions_last_hour`, `distance_km` and `online` (0 or 1). The scoring tab provides a downloadable sample.
+
+## Contributing
+
+Fork the repository on GitHub, clone your fork and create a branch:
+
+```sh
+git switch -c docs/improve-setup
+git status --short
+```
+
+Run the checks under **Development** before opening a pull request. Include the problem, what changed and how you tested it. For changes made with a coding agent, you can share a short, reviewed summary in the pull request. Include the goal, commands and test results. Remove credentials, private prompts, local paths and personal data from logs or screenshots.
+
+## Release source and licensing
+
+Use a verified commit SHA or an existing release tag to create a source archive:
+
+```sh
+git archive --format=zip --output=project-source.zip HEAD
+```
+
+You can replace `HEAD` with the release tag you verified. Extract the archive and follow **Getting started** or build the container. The release artifact described here is a source archive; the application runs with its documented runtime. Check the repository for a license before redistributing the code or derivatives.
+
+## Supply-chain hardening
+
+Use a dedicated virtual environment and review changes to `requirements.txt`. It lists version ranges. For a reproducible deployment, resolve and review a lockfile with hashes for the target OS and Python version, and install with pip's `--require-hashes`. Pin the base image by digest for reproducible production builds.
