@@ -1,0 +1,32 @@
+name: Verify application
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build and smoke-test the container
+        run: |
+          docker build -t portfolio-check .
+          docker run -d --name portfolio-check --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8501:8501 portfolio-check
+          trap 'docker logs portfolio-check; docker rm -f portfolio-check' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8501/_stcore/health
+  nix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@d698718aa798980d17dd749f03beae0b51183399
+      - name: Verify the Nix shell
+        run: nix-shell -I nixpkgs=https://github.com/NixOS/nixpkgs/archive/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6.tar.gz --run 'python -m unittest -v'
