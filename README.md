@@ -69,7 +69,7 @@ git status --short
 
 Run the checks under **Development** before opening a pull request. Include the problem, what changed and how you tested it. For changes made with a coding agent, you can share a short, reviewed summary in the pull request. Include the goal, commands and test results. Remove credentials, private prompts, local paths and personal data from logs or screenshots.
 
-## Release source and licensing
+## Build from release source
 
 Use a verified commit SHA or an existing release tag to create a source archive:
 
@@ -77,7 +77,20 @@ Use a verified commit SHA or an existing release tag to create a source archive:
 git archive --format=zip --output=project-source.zip HEAD
 ```
 
-You can replace `HEAD` with the release tag you verified. Extract the archive and follow **Getting started** or build the container. The release artifact described here is a source archive; the application runs with its documented runtime. Check the repository for a license before redistributing the code or derivatives.
+Replace `HEAD` with an existing release tag or the verified commit you intend to build. Extract the archive and run the build commands from its root.
+
+Build on your target OS using Python 3.11+ in an activated virtual environment:
+
+```sh
+python -m pip install -r requirements.txt pyinstaller==6.22.3
+python -m PyInstaller --onedir --name fraud-dashboard --collect-all streamlit --collect-all altair --add-data "app.py:." launch_dashboard.py
+```
+
+Keep the entire resulting `dist/fraud-dashboard/` directory together. Run `./dist/fraud-dashboard/fraud-dashboard` on Linux/macOS or `.\dist\fraud-dashboard\fraud-dashboard.exe` on Windows, then open `http://127.0.0.1:8501/_stcore/health` to check startup or `http://127.0.0.1:8501` for the dashboard.
+
+## License
+
+This project's source is licensed under [Apache License 2.0](LICENSE). Bundled dependencies have their own licenses and notices.
 
 ## Supply-chain hardening
 
