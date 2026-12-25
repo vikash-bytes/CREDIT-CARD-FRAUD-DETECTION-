@@ -4,6 +4,10 @@ Compare logistic regression and a neural network on synthetic transactions, scor
 
 [Project article](https://www.linkedin.com/pulse/credit-card-fraud-detection-what-accuracy-can-hide-vikash-kumar-wrnlc/) · [Workflow diagram](workflow.png)
 
+## Demo
+
+![Synthetic-data model comparison showing precision, recall, and F1](fraud-dashboard-demo.jpg)
+
 ## Getting started
 
 ```sh
